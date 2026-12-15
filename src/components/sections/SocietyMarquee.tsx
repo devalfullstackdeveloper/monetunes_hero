@@ -1,11 +1,18 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { societies } from '../../data/societies';
+import { useVisible } from '../../hooks/useVisible';
 
 export default function SocietyMarquee() {
+  const sectionRef = useRef<HTMLElement>(null);
+  const visible = useVisible(sectionRef);
   const [paused, setPaused] = useState(false);
 
   return (
-    <section aria-labelledby="societies-title" className="border-t border-line pb-18 pt-5 sm:pb-14">
+    <section
+      ref={sectionRef}
+      aria-labelledby="societies-title"
+      className="border-t border-line pb-18 pt-5 sm:pb-14"
+    >
       <div className="mb-3 flex items-center justify-between gap-4">
         <h2
           id="societies-title"
@@ -29,7 +36,7 @@ export default function SocietyMarquee() {
       <div className="fade-x overflow-hidden motion-reduce:overflow-x-auto">
         <div
           className="flex w-max animate-marquee hover:[animation-play-state:paused]"
-          style={paused ? { animationPlayState: 'paused' } : undefined}
+          style={paused || !visible ? { animationPlayState: 'paused' } : undefined}
         >
           {/* Rendered twice so the -50% loop is seamless. */}
           {[false, true].map((copy) => (

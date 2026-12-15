@@ -27,8 +27,9 @@ src/
     useBodyScrollLock.ts      # locks body scroll for open mobile drawer
     useClickOutside.ts        # outside-pointer dismissal
     useCycle.ts               # reduced-motion-aware interval stepper
+    useDocumentVisible.ts     # tracks active browser tab (!document.hidden)
     useEscapeKey.ts           # Escape key listener
-    useVisible.ts             # IntersectionObserver viewport pause hook
+    useVisible.ts             # viewport + browser-tab visibility hook
     useVisualVariant.ts       # hero tab state & URL query/popstate sync
   utils/
     cn.ts                     # clsx + tailwind-merge class utility

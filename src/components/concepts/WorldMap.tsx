@@ -1,4 +1,4 @@
-import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
+import { AnimatePresence, motion, useIsPresent, useReducedMotion } from 'framer-motion';
 import {
   useCallback,
   useEffect,
@@ -70,6 +70,8 @@ export default function WorldMap({ query }: { query: string }) {
   const lastTouchTimeRef = useRef(0);
   const lastPointerTypeRef = useRef<string>('mouse');
   const visible = useVisible(rootRef);
+  const isPresent = useIsPresent();
+  const isRunning = visible && isPresent;
   const fast = query !== '';
   const searchLabel = formatSearchLabel(query);
   const [hovered, setHovered] = useState<number | null>(null);
@@ -84,13 +86,13 @@ export default function WorldMap({ query }: { query: string }) {
 
   // Ticker steps through the pulses in flight, slower than they change so it stays readable
   useEffect(() => {
-    if (reduce || !visible) return;
+    if (reduce || !isRunning) return;
     const t = window.setInterval(
       () => setTickerIndex((i) => (i + 1) % CONCURRENT),
       fast ? 750 : 1700,
     );
     return () => window.clearInterval(t);
-  }, [reduce, visible, fast]);
+  }, [reduce, isRunning, fast]);
 
   const recycle = useCallback(
     (id: number) => {
@@ -147,7 +149,12 @@ export default function WorldMap({ query }: { query: string }) {
     >
       <div className="flex min-w-0 items-center gap-2.5 text-white/60" aria-live="off">
         <span className="relative flex size-2">
-          <span className="absolute inline-flex size-full animate-ping rounded-full bg-brand opacity-70 motion-reduce:hidden" />
+          <span
+            className={cn(
+              'absolute inline-flex size-full rounded-full bg-brand opacity-70 motion-reduce:hidden',
+              isRunning && 'animate-ping',
+            )}
+          />
           <span className="relative inline-flex size-2 rounded-full bg-brand" />
         </span>
         <span>{fast ? `Scanning “${searchLabel}”` : 'Reconciling'}</span>
@@ -180,7 +187,7 @@ export default function WorldMap({ query }: { query: string }) {
       caption={`World map of ${pins.length} territories and ${SOCIETY_COUNT} collection societies connected to Monetunes.`}
       footer={footer}
     >
-      <div ref={rootRef} className={cn(!visible && 'paused')}>
+      <div ref={rootRef} className={cn(!isRunning && 'paused')}>
         <div className="@container relative aspect-[1000/536] w-full select-none">
           {/* soft glow behind the hub */}
           <motion.div

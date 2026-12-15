@@ -74,6 +74,7 @@
 .paused .arc-travel,
 .paused .arc-fade,
 .paused .pin-ping,
+.paused .pin-in,
 .paused .hub-beat,
 .paused .hub-ring {
   animation-play-state: paused;

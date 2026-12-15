@@ -1,5 +1,11 @@
 import { useRef, useState } from 'react';
-import { motion, useAnimationFrame, useMotionValue, useReducedMotion } from 'framer-motion';
+import {
+  motion,
+  useAnimationFrame,
+  useIsPresent,
+  useMotionValue,
+  useReducedMotion,
+} from 'framer-motion';
 import { featuredSocieties, radarBlipConfigs } from '../../data/societies';
 import { useVisible } from '../../hooks/useVisible';
 import { cn } from '../../utils/cn';
@@ -13,7 +19,9 @@ const blips = radarBlipConfigs.map((b) => ({ ...b, ...polarToPercent(b.angle, b.
 export default function Radar({ query }: { query: string }) {
   const rootRef = useRef<HTMLDivElement>(null);
   const visible = useVisible(rootRef);
+  const isPresent = useIsPresent();
   const reduced = useReducedMotion();
+  const isRunning = visible && isPresent;
   const rotate = useMotionValue(0);
   const angle = useRef(0);
   const activeRef = useRef(0);
@@ -21,7 +29,7 @@ export default function Radar({ query }: { query: string }) {
 
   // One clock drives both the beam and the highlight, so they never drift apart.
   useAnimationFrame((_, delta) => {
-    if (reduced || !visible) return;
+    if (reduced || !isRunning) return;
     angle.current = (angle.current + Math.min(delta, 50) * (query ? 0.16 : 0.06)) % 360;
     rotate.set(angle.current);
 
@@ -71,7 +79,7 @@ export default function Radar({ query }: { query: string }) {
             className="absolute size-[17%] -translate-x-1/2 -translate-y-1/2"
             style={{ left: `${blips[i].x}%`, top: `${blips[i].y}%` }}
           >
-            {active === i && !reduced && (
+            {active === i && !reduced && isRunning && (
               <motion.span
                 className="absolute inset-0 rounded-full border border-brand-soft"
                 initial={{ scale: 1, opacity: 0.9 }}

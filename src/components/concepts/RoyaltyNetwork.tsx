@@ -1,5 +1,5 @@
 import { useRef } from 'react';
-import { motion, useReducedMotion } from 'framer-motion';
+import { motion, useIsPresent, useReducedMotion } from 'framer-motion';
 import { NETWORK_CAPTION, orbit } from '../../data/societies';
 import { useCycle } from '../../hooks/useCycle';
 import { useVisible } from '../../hooks/useVisible';
@@ -19,13 +19,16 @@ const path = ({ x, y }: { x: number; y: number }) =>
 export default function RoyaltyNetwork({ query }: { query: string }) {
   const rootRef = useRef<HTMLDivElement>(null);
   const visible = useVisible(rootRef);
+  const isPresent = useIsPresent();
   const reduced = useReducedMotion();
+  const isRunning = visible && isPresent;
+  const shouldAnimate = !reduced && isRunning;
   const fast = query !== '';
-  const active = useCycle(orbit.length, fast ? 700 : 2000, visible);
+  const active = useCycle(orbit.length, fast ? 700 : 2000, isRunning);
 
   return (
     <VisualFrame status={statusFor(query, orbit[active].name)} caption={NETWORK_CAPTION}>
-      <div ref={rootRef} className={cn('relative aspect-square', !visible && 'paused')}>
+      <div ref={rootRef} className={cn('relative aspect-square', !isRunning && 'paused')}>
         <div className="absolute inset-[18%] rounded-full bg-brand/12 blur-3xl" />
 
         <svg viewBox="0 0 100 100" className="absolute inset-0 size-full" fill="none">
@@ -37,7 +40,7 @@ export default function RoyaltyNetwork({ query }: { query: string }) {
             stroke="rgb(250 250 250 / 0.18)"
             strokeWidth="0.25"
             strokeDasharray="0.6 2"
-            animate={reduced ? undefined : { rotate: 360 }}
+            animate={shouldAnimate ? { rotate: [0, 360] } : undefined}
             transition={{ duration: 60, repeat: Infinity, ease: 'linear' }}
           />
           <circle cx="50" cy="50" r="48" stroke="var(--color-line)" strokeWidth="0.15" />
@@ -47,7 +50,7 @@ export default function RoyaltyNetwork({ query }: { query: string }) {
             return (
               <g key={s.name}>
                 <path d={path(p)} stroke="rgb(250 250 250 / 0.16)" strokeWidth="0.3" />
-                {!reduced && (
+                {shouldAnimate && (
                   <motion.path
                     d={path(p)}
                     stroke="var(--color-brand-soft)"
@@ -70,7 +73,7 @@ export default function RoyaltyNetwork({ query }: { query: string }) {
 
         {/* Hub */}
         <div className="absolute left-1/2 top-1/2 size-[20%] -translate-x-1/2 -translate-y-1/2">
-          {!reduced && (
+          {shouldAnimate && (
             <motion.span
               className="absolute inset-0 rounded-[28%] border border-brand/50"
               animate={{ scale: [1, 1.45], opacity: [0.4, 0] }}
@@ -90,7 +93,7 @@ export default function RoyaltyNetwork({ query }: { query: string }) {
             style={{ left: `${points[i].x}%`, top: `${points[i].y}%` }}
           >
             <motion.div
-              animate={reduced ? undefined : { y: [0, -5, 0] }}
+              animate={shouldAnimate ? { y: [0, -5, 0] } : undefined}
               transition={{ duration: 5, delay: i * 0.6, repeat: Infinity, ease: 'easeInOut' }}
               className={cn(
                 'grid size-full place-items-center rounded-full border bg-surface/90 backdrop-blur transition-[border-color,box-shadow] duration-500',
